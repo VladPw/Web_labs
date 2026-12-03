@@ -903,6 +903,9 @@ h2 {
 .f-big {
     width: 44%;
 }
+.f-full {
+    width: 100%;
+}
 .f-mid {
     width: 26%;
 }
