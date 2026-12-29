@@ -18,7 +18,7 @@ $err = "";
 if (isset($_POST["add"])) {
     $catname = "";
     if (isset($_POST["catname"])) {
-        $catname = $_POST["catname"];
+        $catname = trim($_POST["catname"]);
     }
     if ($catname == "") {
         $err = "Введіть назву категорії.";
@@ -39,7 +39,7 @@ if (isset($_POST["save"])) {
     $catid = (int) $_POST["catid"];
     $catname = "";
     if (isset($_POST["catname"])) {
-        $catname = $_POST["catname"];
+        $catname = trim($_POST["catname"]);
     }
     if ($catname == "") {
         $err = "Введіть назву категорії.";
@@ -119,7 +119,7 @@ if (isset($_GET["edit"])) {
                         <div class="f-row">
                             <div class="f-full">
                                 <label>Назва категорії:</label>
-                                <input type="text" id="catname" name="catname" value="<?php echo $editName; ?>" />
+                                <input type="text" id="catname" name="catname" value="<?php echo htmlspecialchars($editName, ENT_QUOTES); ?>" />
                             </div>
                         </div>
                         <div class="f-bottom">
@@ -196,7 +196,7 @@ if (isset($_GET["edit"])) {
     <script>
         // Перевірка заповнення назви категорії перед відправкою
         function checkCatForm() {
-            let catname = document.getElementById('catname').value;
+            let catname = document.getElementById('catname').value.trim();
             if (catname == "") {
                 alert("Введіть назву категорії");
                 return false;
