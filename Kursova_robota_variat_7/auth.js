@@ -43,7 +43,7 @@ function validateR() {
     document.getElementById('passf').innerHTML = '';
     document.getElementById('pass2f').innerHTML = '';
 
-    let fullname = document.getElementById("regName").value;
+    let fullname = document.getElementById("regName").value.trim();
     let email = document.getElementById("regEmail").value;
     let phone = document.getElementById("regPhone").value;
     let password = document.getElementById("regPassword").value;
