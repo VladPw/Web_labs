@@ -8,14 +8,14 @@ if (isset($_POST["email"])) {
     $email = "";
     $phone = "";
     $pass = "";
-    if (isset($_POST["name"]) && $_POST["name"] != "") {
-        $name = $_POST["name"];
+    if (isset($_POST["name"])) {
+        $name = trim($_POST["name"]);
     }
-    if (isset($_POST["email"]) && $_POST["email"] != "") {
-        $email = $_POST["email"];
+    if (isset($_POST["email"])) {
+        $email = trim($_POST["email"]);
     }
-    if (isset($_POST["phone"]) && $_POST["phone"] != "") {
-        $phone = $_POST["phone"];
+    if (isset($_POST["phone"])) {
+        $phone = trim($_POST["phone"]);
     }
     if (isset($_POST["pass"]) && $_POST["pass"] != "") {
         $pass = $_POST["pass"];
