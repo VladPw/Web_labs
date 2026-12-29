@@ -1,4 +1,5 @@
 <?php
+
 include "db.php";
 // Перевірка авторизації та прав адміністратора
 if (!isset($_SESSION["userid"])) {
@@ -12,7 +13,8 @@ if ($_SESSION["role"] != "admin") {
     exit;
 }
 // Генерація унікальної назви для файлу зображення
-function getRandomFileName($path, $format = '') {
+function getRandomFileName($path, $format = '')
+{
     $path = $path ? $path . '/' : '';
     $i = 1;
     do {
@@ -28,22 +30,32 @@ $updated = false;
 $id = 0;
 // Обробка збереження змін товару після відправки форми
 if (isset($_POST["save"])) {
-    $id = (int)$_POST["goodsid"];
-    $name = $_POST["name"];
-    $cat = (int)$_POST["cat"];
-    $brand = $_POST["brand"];
-    $price = (float)$_POST["price"];
+    $id = (int) $_POST["goodsid"];
+    $name = trim($_POST["name"]);
+    $cat = (int) $_POST["cat"];
+    $brand = trim($_POST["brand"]);
+    $price = (float) $_POST["price"];
     $oldPrice = 0;
     if ($_POST["oldPrice"] != "") {
-        $oldPrice = (int)$_POST["oldPrice"];
+        $oldPrice = (int) $_POST["oldPrice"];
     }
-    $amount = (int)$_POST["amount"];
-    $desc = $_POST["desc"];
+    $amount = (int) $_POST["amount"];
+    $desc = trim($_POST["desc"]);
     $isNew = 0;
     if (isset($_POST["isNew"])) {
         $isNew = 1;
     }
     $img = $_POST["old_img"];
+
+    if ($name == "" || $brand == "") {
+        die("Заповніть назву товару та виробника.");
+    }
+    if ($price <= 0 || $amount < 0) {
+        die("Ціна має бути більшою за 0, а кількість не може бути від'ємною.");
+    }
+    if ($oldPrice < 0 || ($oldPrice > 0 && $oldPrice <= $price)) {
+        die("Стара ціна має бути 0 або більшою за поточну ціну.");
+    }
     // Перевірка та завантаження нового зображення товару (якщо вибрано)
     if (isset($_FILES["image"]) && $_FILES["image"]["error"] !== UPLOAD_ERR_NO_FILE) {
         $fileTmpName = $_FILES["image"]["tmp_name"];
@@ -51,13 +63,13 @@ if (isset($_POST["save"])) {
 
         if ($errorCode !== UPLOAD_ERR_OK || !is_uploaded_file($fileTmpName)) {
             $errorMessages = array(
-                UPLOAD_ERR_INI_SIZE   => "Розмір файлу перевищив значення upload_max_filesize в конфігурації PHP.",
-                UPLOAD_ERR_FORM_SIZE  => "Розмір файлу перевищив значення MAX_FILE_SIZE в HTML-формі.",
-                UPLOAD_ERR_PARTIAL    => "Завантажуваний файл був отриманий тільки частково.",
-                UPLOAD_ERR_NO_FILE    => "Файл не був завантажений.",
+                UPLOAD_ERR_INI_SIZE => "Розмір файлу перевищив значення upload_max_filesize в конфігурації PHP.",
+                UPLOAD_ERR_FORM_SIZE => "Розмір файлу перевищив значення MAX_FILE_SIZE в HTML-формі.",
+                UPLOAD_ERR_PARTIAL => "Завантажуваний файл був отриманий тільки частково.",
+                UPLOAD_ERR_NO_FILE => "Файл не був завантажений.",
                 UPLOAD_ERR_NO_TMP_DIR => "Відсутня тимчасова папка.",
                 UPLOAD_ERR_CANT_WRITE => "Не вдалося записати файл на диск.",
-                UPLOAD_ERR_EXTENSION  => "PHP-розширення зупинило завантаження файлу."
+                UPLOAD_ERR_EXTENSION => "PHP-розширення зупинило завантаження файлу."
             );
             $unknownMessage = "При завантаженні файлу виникла невідома помилка.";
             $outputMessage = isset($errorMessages[$errorCode]) ? $errorMessages[$errorCode] : $unknownMessage;
@@ -96,7 +108,7 @@ if (isset($_POST["save"])) {
     }
 } else {
     if (isset($_GET["id"])) {
-        $id = (int)$_GET["id"];
+        $id = (int) $_GET["id"];
     }
 }
 // Завантаження актуальних даних товару з бази даних
@@ -117,9 +129,9 @@ if ($row["is_new"] == 1) {
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8" />
     <title>Садовий центр - Редагування товару</title>
-    <link type="text/css" href="style.css" rel="stylesheet">
+    <link type="text/css" href="style.css" rel="stylesheet" />
 </head>
 <body>
     <div class="main">
@@ -130,7 +142,7 @@ if ($row["is_new"] == 1) {
 
             // Виведення таблиці з оновленими даними або форми редагування
             if ($updated) {
-                $catId = (int)$row["catid"];
+                $catId = (int) $row["catid"];
                 $catName = $catId;
                 $resCat = mysqli_query($db, "SELECT catname FROM categories WHERE catid = $catId");
                 $rowCat = mysqli_fetch_assoc($resCat);
@@ -162,72 +174,74 @@ if ($row["is_new"] == 1) {
                 echo "<a href='admin.php' class='promo-link'>Повернутися назад</a>";
                 echo "</div>";
             } else {
-            ?>
-            <div class="adm-box">
-                <h3>Редагування товару (ID: <?php echo $row["goodsid"]; ?>)</h3>
-                <form action="edit_product.php" method="post" enctype="multipart/form-data" onsubmit="return checkForm();">
-                    <input type="hidden" name="goodsid" value="<?php echo $row["goodsid"]; ?>">
-                    <input type="hidden" name="old_img" value="<?php echo $row["Image"]; ?>">
+                ?>
+                <div class="adm-box">
+                    <h3>Редагування товару (ID: <?php echo $row["goodsid"]; ?>)</h3>
+                    <form action="edit_product.php" method="post" enctype="multipart/form-data" onsubmit="return checkForm();">
+                        <input type="hidden" name="goodsid" value="<?php echo $row["goodsid"]; ?>" />
+                        <input type="hidden" name="old_img" value="<?php echo $row["Image"]; ?>" />
 
-                    <div class="f-row">
-                        <div class="f-big">
-                            <label>Назва товару:</label>
-                            <input type="text" id="name" name="name" value="<?php echo $row["namemodel"]; ?>">
-                        </div>
-                        <div class="f-mid">
-                            <label>Категорія:</label>
-                            <select id="cat" name="cat">
-                                <?php
-                                $resCat = mysqli_query($db, "SELECT * FROM categories ORDER BY catid");
-                                while ($rowCat = mysqli_fetch_assoc($resCat)) {
-                                    $selected = "";
-                                    if ($row["catid"] == $rowCat["catid"]) {
-                                        $selected = "selected";
+                        <div class="f-row">
+                            <div class="f-big">
+                                <label>Назва товару:</label>
+                                <input type="text" id="name" name="name" value="<?php echo htmlspecialchars($row["namemodel"], ENT_QUOTES); ?>" />
+                            </div>
+                            <div class="f-mid">
+                                <label>Категорія:</label>
+                                <select id="cat" name="cat">
+                                    <?php
+
+                                    $resCat = mysqli_query($db, "SELECT * FROM categories ORDER BY catid");
+                                    while ($rowCat = mysqli_fetch_assoc($resCat)) {
+                                        $selected = "";
+                                        if ($row["catid"] == $rowCat["catid"]) {
+                                            $selected = "selected";
+                                        }
+                                        echo "<option value='" . $rowCat["catid"] . "' $selected>" . $rowCat["catname"] . "</option>";
                                     }
-                                    echo "<option value='" . $rowCat["catid"] . "' $selected>" . $rowCat["catname"] . "</option>";
-                                }
-                                ?>
-                            </select>
+                                    ?>
+                                </select>
+                            </div>
+                            <div class="f-mid">
+                                <label>Виробник:</label>
+                                <input type="text" id="brand" name="brand" value="<?php echo htmlspecialchars($row["brand"], ENT_QUOTES); ?>" />
+                            </div>
                         </div>
-                        <div class="f-mid">
-                            <label>Виробник:</label>
-                            <input type="text" id="brand" name="brand" value="<?php echo $row["brand"]; ?>">
+                        <div class="f-row">
+                            <div class="f-sm">
+                                <label>Ціна (грн):</label>
+                                <input type="text" id="price" name="price" value="<?php echo $row["price"]; ?>" />
+                            </div>
+                            <div class="f-sm">
+                                <label>Стара ціна (0 - без акції):</label>
+                                <input type="text" id="oldPrice" name="oldPrice" value="<?php echo $row["old_price"]; ?>" />
+                            </div>
+                            <div class="f-sm">
+                                <label>Кількість (шт.):</label>
+                                <input type="text" id="amount" name="amount" value="<?php echo $row["amount"]; ?>" />
+                            </div>
+                            <div class="f-mid">
+                                <label>Нове зображення (не обов'язково):</label>
+                                <input type="file" id="img" name="image" />
+                            </div>
                         </div>
-                    </div>
-                    <div class="f-row">
-                        <div class="f-sm">
-                            <label>Ціна (грн):</label>
-                            <input type="text" id="price" name="price" value="<?php echo $row["price"]; ?>">
+                        <div class="f-row">
+                            <div class="f-full">
+                                <label>Опис товару:</label>
+                                <input type="text" id="desc" name="desc" value="<?php echo htmlspecialchars($row["description"], ENT_QUOTES); ?>" />
+                            </div>
                         </div>
-                        <div class="f-sm">
-                            <label>Стара ціна (0 - без акції):</label>
-                            <input type="text" id="oldPrice" name="oldPrice" value="<?php echo $row["old_price"]; ?>">
+                        <div class="f-bottom">
+                            <label class="f-check"><input type="checkbox" id="newCheck" name="isNew" <?php echo $checked; ?> /> Новинка</label>
+                            <div>
+                                <button type="submit" name="save" class="save-btn">Зберегти</button>
+                                <button type="button" class="gray-btn" onclick="window.location.href='admin.php'">Скасувати</button>
+                            </div>
                         </div>
-                        <div class="f-sm">
-                            <label>Кількість (шт.):</label>
-                            <input type="text" id="amount" name="amount" value="<?php echo $row["amount"]; ?>">
-                        </div>
-                        <div class="f-mid">
-                            <label>Нове зображення (не обов'язково):</label>
-                            <input type="file" id="img" name="image">
-                        </div>
-                    </div>
-                    <div class="f-row">
-                        <div class="f-full">
-                            <label>Опис товару:</label>
-                            <input type="text" id="desc" name="desc" value="<?php echo $row["description"]; ?>">
-                        </div>
-                    </div>
-                    <div class="f-bottom">
-                        <label class="f-check"><input type="checkbox" id="newCheck" name="isNew" <?php echo $checked; ?>> Новинка</label>
-                        <div>
-                            <button type="submit" name="save" class="save-btn">Зберегти</button>
-                            <button type="button" class="gray-btn" onclick="window.location.href='admin.php'">Скасувати</button>
-                        </div>
-                    </div>
-                </form>
-            </div>
-            <?php
+                    </form>
+                </div>
+                <?php
+
             }
             ?>
         </div>
@@ -242,13 +256,12 @@ if ($row["is_new"] == 1) {
     <script>
         // Перевірка коректності заповнення полів форми редагування
         function checkForm() {
-            let name = document.getElementById('name').value;
-            let brand = document.getElementById('brand').value;
+            let name = document.getElementById('name').value.trim();
+            let brand = document.getElementById('brand').value.trim();
             let price = document.getElementById('price').value;
             let oldPrice = document.getElementById('oldPrice').value;
             let amount = document.getElementById('amount').value;
             let numRegex = /^[0-9]+$/;
-
             if (name == "" || brand == "" || price == "" || amount == "") {
                 alert("Заповніть назву, виробника, ціну та кількість");
                 return false;
@@ -261,11 +274,16 @@ if ($row["is_new"] == 1) {
                 alert("Стара ціна має бути цілим числом");
                 return false;
             }
+            if (oldPrice != "" && Number(oldPrice) > 0 && Number(oldPrice) <= Number(price)) {
+                alert("Стара ціна має бути більшою за поточну або 0");
+                return false;
+            }
             return true;
         }
     </script>
 </body>
 </html>
 <?php
+
 mysqli_close($db);
 ?>
