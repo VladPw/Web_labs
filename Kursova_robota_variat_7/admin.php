@@ -114,7 +114,7 @@ if ($_SESSION["role"] != "admin") {
                             $nameText = $nameText . " (новинка)";
                         }
                         $priceText = $p["price"] . " грн";
-                        if ($p["old_price"] > 0) {
+                        if ($p["old_price"] > $p["price"]) {
                             $priceText = "<s>" . $p["old_price"] . "</s> " . $p["price"] . " грн";
                         }
                         echo "<tr>";
@@ -146,8 +146,8 @@ if ($_SESSION["role"] != "admin") {
     <script>
         // Перевірка заповнення форми додавання товару
         function checkForm() {
-            let name = document.getElementById('name').value;
-            let brand = document.getElementById('brand').value;
+            let name = document.getElementById('name').value.trim();
+let brand = document.getElementById('brand').value.trim();
             let price = document.getElementById('price').value;
             let oldPrice = document.getElementById('oldPrice').value;
             let amount = document.getElementById('amount').value;
@@ -164,6 +164,10 @@ if ($_SESSION["role"] != "admin") {
                 alert("Стара ціна має бути цілим числом");
                 return false;
             }
+            if (oldPrice != "" && Number(oldPrice) > 0 && Number(oldPrice) <= Number(price)) {
+    alert("Стара ціна має бути більшою за поточну або 0");
+    return false;
+}
             return true;
         }
         // Очищення полів форми
