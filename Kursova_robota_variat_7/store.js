@@ -131,13 +131,13 @@ class Store {
                 let p = this.products[i];
                 this.curProd = id;
                 let mark = "";
-                if (p.oldPrice > 0) {
+                if (p.oldPrice > p.price) {
                     mark = '<span class="card-mark mark-sale">Акція</span>';
                 } else if (p.isNew) {
                     mark = '<span class="card-mark mark-new">Новинка</span>';
                 }
                 let priceText = `<b>${p.price} грн</b>`;
-                if (p.oldPrice > 0) {
+                if (p.oldPrice > p.price) {
                     priceText = `<s>${p.oldPrice} грн</s><b>${p.price} грн</b>`;
                 }
                 document.getElementById('catTitle').innerHTML = "Інформація про товар";
@@ -223,7 +223,7 @@ $("#prodInfo").hide().fadeIn(300);
     }
     // Фільтрація, пошук, сортування та виведення карток товарів
     showProducts() {
-        let search = document.getElementById('search').value.toLowerCase();
+        let search = document.getElementById('search').value.trim().toLowerCase();
         let pFrom = document.getElementById('priceFrom').value;
         let pTo = document.getElementById('priceTo').value;
         let brand = document.getElementById('brand').value;
@@ -274,7 +274,7 @@ $("#prodInfo").hide().fadeIn(300);
             if (isNew && !p.isNew) {
                 ok = false;
             }
-            if (isSale && p.oldPrice == 0) {
+            if (isSale && p.oldPrice <= p.price) {
                 ok = false;
             }
             if (ok) {
@@ -295,13 +295,13 @@ $("#prodInfo").hide().fadeIn(300);
         for (let i = 0; i < res.length; i++) {
             let p = res[i];
             let mark = "";
-            if (p.oldPrice > 0) {
+            if (p.oldPrice > p.price) {
                 mark = '<span class="card-mark mark-sale">Акція</span>';
             } else if (p.isNew) {
                 mark = '<span class="card-mark mark-new">Новинка</span>';
             }
             let priceText = `<b>${p.price} грн</b>`;
-            if (p.oldPrice > 0) {
+            if (p.oldPrice > p.price) {
                 priceText = `<s>${p.oldPrice} грн</s><b>${p.price} грн</b>`;
             }
             out.innerHTML += `
